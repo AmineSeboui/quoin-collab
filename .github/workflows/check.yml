@@ -15,6 +15,20 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # The Postgres store's tests run against a real database, and are skipped where none is set.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: quoin
+          POSTGRES_PASSWORD: quoin
+          POSTGRES_DB: quoin
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U quoin"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -33,6 +47,8 @@ jobs:
       - run: npm run lint
 
       - run: npm test
+        env:
+          DATABASE_URL: postgres://quoin:quoin@localhost:5432/quoin
 
       # Installs the tarballs the way a stranger would, which is the only check that sees what actually ships.
       - run: npm run check:consumer

@@ -1,6 +1,7 @@
 /**
- * Where a room's document rests while nobody is connected. Rooms are merged Yjs states, so `save` replaces
- * rather than appends, and a `load` that returns null means the room has never been written.
+ * Where a room's document rests while nobody is connected. `save` is handed the room's whole merged Yjs state,
+ * and a store may keep it whole or keep only what changed since it last saved; `load` hands back a state that
+ * holds everything saved, and null means the room has never been written.
  */
 export type Persistence = {
   load(room: string): Promise<Uint8Array | null>;

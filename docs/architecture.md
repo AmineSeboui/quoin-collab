@@ -28,9 +28,11 @@ Four things are interfaces rather than decisions, because a laptop and a cluster
 received frames. A plain `ws` server, a serverless function and a test with no socket at all are all the same
 to it.
 
-**Persistence.** `load` a room, `save` a room. In memory by default. Postgres keeps one row per room holding a
-merged state, replaced on save rather than appended to, which keeps reads to a single row and needs no
-compaction.
+**Persistence.** `load` a room, `save` a room. In memory by default. Postgres keeps a snapshot per room in
+`quoin_rooms` and appends what each save adds since the stored state vector to `quoin_room_updates`, so a save
+costs what changed rather than the whole document. Every 50 saves of a room (`compactAfter`) the changes are
+folded back into its snapshot. A load reads the snapshot and the changes after it in one statement. Two
+instances saving the same room each append their own changes, so neither overwrites the other.
 
 **Fanout.** `publish` to a room, `subscribe` to a room. The default reaches nobody, which is correct in one
 process. Redis gives a channel per room.
