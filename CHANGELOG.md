@@ -3,6 +3,20 @@
 Both packages are released together under one version, so a tag names the state of the whole wire: a
 client and a server from the same release always understand each other. Newest first.
 
+## Unreleased
+
+### Changed
+- `postgresPersistence` stores a room incrementally. The first save writes a snapshot to `quoin_rooms`; every
+  later save appends only what is new since the stored state vector to a new table, `quoin_room_updates`, so the
+  write grows with the change rather than with the document. Every `compactAfter` saves (50 by default, a new
+  option) the changes are folded back into the snapshot. `load` merges the snapshot and the changes after it.
+- Two instances saving the same room no longer overwrite each other: each appends what it holds, and the stored
+  vector is never ahead of what is stored, so a race writes a little twice at worst.
+- `migrate` adds the new table and two columns (`vector`, `through_seq`) to an existing `quoin_rooms`, and is
+  safe to run on every start. A room written by an older version keeps its row; the next save appends to it.
+  Run it before the new version serves traffic. A backup now needs both tables, and anything that read the
+  `state` column directly should read through `load` instead.
+
 ## 0.3.0 (2026-11-17)
 
 ### Added

@@ -188,5 +188,7 @@ are waiting to be lost.
 
 ## Backups
 
-The documents table holds one row per room, each a merged Yjs state. An ordinary `pg_dump` is a complete
-backup, and restoring one gives every room back as it was.
+Each room is a snapshot in `quoin_rooms` plus the changes saved since in `quoin_room_updates`. An ordinary
+`pg_dump` of both tables is a complete backup, and restoring one gives every room back as it was. A room's row
+in `quoin_rooms` is no longer the whole document by itself: read a room through `load`, which merges the two,
+rather than from the `state` column.
