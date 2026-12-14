@@ -3,7 +3,7 @@
 Both packages are released together under one version, so a tag names the state of the whole wire: a
 client and a server from the same release always understand each other. Newest first.
 
-## Unreleased
+## 0.4.0 (2026-12-14)
 
 ### Changed
 - `postgresPersistence` stores a room incrementally. The first save writes a snapshot to `quoin_rooms`; every
